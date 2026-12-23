@@ -10,13 +10,14 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.4.6",
     "opencv-python>=5.1.0.95",
-    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "pytesseract>=0.3.13",
+    "requests>=2.34.2",
     "ruff>=0.17.8",
 ]
 
 [project.scripts]
-pogo-vault = "pogo_vault:main"
+pogo-vault = "pogo_vault.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]

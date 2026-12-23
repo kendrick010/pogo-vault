@@ -3,7 +3,7 @@
 Output: (attack, defense, hp) per image, or REVIEW if the bars can't be located.
 """
 
-from src.pogo_vault.models import PokemonIV
+from pogo_vault.models import PokemonIV
 
 from itertools import combinations
 
@@ -13,7 +13,6 @@ from numpy.typing import NDArray
 
 RGB = tuple[int, int, int]
 Box = tuple[int, int, int, int]  # x, y, width, height in pixels
-IVs = tuple[int, int, int]  # attack, defense, hp (each 0-15)
 Mask = NDArray[np.bool_]  # True where a pixel matches
 
 ORANGE: RGB = (243, 165, 75)  # filled, IV below 15
@@ -21,7 +20,7 @@ RED: RGB = (226, 126, 133)  # filled, IV of exactly 15
 GREY: RGB = (226, 226, 228)  # empty part of a bar
 
 
-def read_ivs(path: str) -> IVs:
+def read_ivs(path: str) -> PokemonIV:
     """Return the three IVs shown in one screenshot.
 
     Raises ValueError if the image can't be read or the bars aren't found.
