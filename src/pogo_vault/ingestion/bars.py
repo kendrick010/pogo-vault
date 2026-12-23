@@ -3,13 +3,13 @@
 Output: (attack, defense, hp) per image, or REVIEW if the bars can't be located.
 """
 
-from pogo_vault.models import PokemonIV
-
 from itertools import combinations
 
 import cv2
 import numpy as np
 from numpy.typing import NDArray
+
+from pogo_vault.models import PokemonIV
 
 RGB = tuple[int, int, int]
 Box = tuple[int, int, int, int]  # x, y, width, height in pixels
@@ -36,7 +36,7 @@ def read_ivs(path: str) -> PokemonIV:
     for x, y, w, h in find_bars(bar):
         row = y + h // 2
         fraction = filled[row, x : x + w].sum() / bar[row, x : x + w].sum()
-        ivs.append(int(round(15 * fraction)))
+        ivs.append(round(15 * fraction))
 
     return PokemonIV(*ivs)
 

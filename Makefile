@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install sync lock upgrade test format format-check ingest
+.PHONY: help install sync lock upgrade test format format-check sample
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -26,5 +26,6 @@ format: ## Format code with Ruff
 format-check: ## Check formatting without changing files
 	uv run ruff format --check .
 
-ingest: ## Ingest recording
-	uv run pogo-vault ingest $(if $(INGEST_ARGS),$(INGEST_ARGS),$(ARGS))
+sample: ## Sample recording (usage: make sample RECORDING=path/to/video.mp4)
+	@test -n "$(RECORDING)" || (echo "Usage: make sample RECORDING=path/to/video.mp4" && exit 1)
+	uv run pogo-vault sample "$(RECORDING)"

@@ -1,6 +1,8 @@
 from functools import lru_cache
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
@@ -13,8 +15,7 @@ class Config(BaseSettings):
     )
 
     # Environment variables
-    api_key: str
-    debug: bool = False
+    claude_api_key: SecretStr
 
     # Application configuration
     supported_video_formats: set[str] = {".mp4", ".mov", ".m4v"}

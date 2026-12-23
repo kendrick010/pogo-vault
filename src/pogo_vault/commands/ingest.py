@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from pogo_vault.commands.utils.recording_check import recording_check
+from pogo_vault.config import get_config
 
 
 def add_ingest_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -21,6 +23,22 @@ def add_ingest_parser(subparsers: argparse._SubParsersAction) -> None:
 
 def run_ingest(args: argparse.Namespace) -> int:
     """Write one CSV row per settled frame. Returns 1 if any row needs review."""
+    recording_path = Path(args.recording)
+    workspace = get_config().workspace_dir
+    frames_dir = workspace / recording_path.stem
+
+    # Check if frames_dir exists
+    # True -> read_appraisal_card() -> build Pokemon model -> save to csv row
+    # False - > run extract() -> build... -> save...
+
+    # Between every build run .validate() and report any errors
+
+
+
+
+
+    
+
     # video_path = args.path
     # pokemon_stats = load_pokemon()
 

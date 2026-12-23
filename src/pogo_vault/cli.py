@@ -6,8 +6,8 @@ import argparse
 from collections.abc import Sequence
 
 from pogo_vault.commands.ingest import add_ingest_parser, run_ingest
-from pogo_vault.commands.sample import add_sample_parser, run_sample_frames
 from pogo_vault.commands.query import add_query_parser, run_query
+from pogo_vault.commands.sample import add_sample_parser, run_sample_frames
 
 
 def build_parser() -> argparse.ArgumentParser:

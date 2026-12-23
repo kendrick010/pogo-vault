@@ -10,7 +10,6 @@ Generates a combined JSON keyed by lowercase Pokémon name.
 
 import requests
 
-
 BASE_URL = "https://pogoapi.net/api/v1"
 
 STATS_URL = f"{BASE_URL}/pokemon_stats.json"
