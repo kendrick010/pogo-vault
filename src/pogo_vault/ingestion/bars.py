@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from pogo_vault.models import PokemonIV
+from pogo_vault.models.models import PokemonIV
 
 RGB = tuple[int, int, int]
 Box = tuple[int, int, int, int]  # x, y, width, height in pixels

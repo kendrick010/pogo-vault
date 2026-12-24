@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-@dataclass(frozen=True)
+@dataclass
 class PokemonIV:
     attack: int | None = None
     defense: int | None = None
@@ -24,7 +24,7 @@ class PokemonIV:
         return errors
 
 
-@dataclass(frozen=True)
+@dataclass
 class Appraisal:
     cp: int | None = None
     hp: int | None = None
@@ -32,15 +32,14 @@ class Appraisal:
     lucky: bool = False
 
 
-@dataclass(frozen=True)
+@dataclass
 class PokemonStats:
-    max_cp: int
     base_attack: int
     base_defense: int
     base_stamina: int
 
 
-@dataclass(frozen=True)
+@dataclass
 class Pokemon:
     """One row of the inventory. A field is None when it couldn't be read."""
 
@@ -51,29 +50,20 @@ class Pokemon:
 
     @property
     def needs_review(self) -> bool:
-        values = (
-            self.name,
-            self.appraisal.cp,
-            self.appraisal.hp,
-            self.appraisal.ivs.attack,
-            self.appraisal.ivs.defense,
-            self.appraisal.ivs.stamina,
+        return bool(self.validate()) or any(
+            value is None
+            for value in (
+                self.name,
+                self.appraisal.cp if self.appraisal else None,
+                self.appraisal.hp if self.appraisal else None,
+                self.appraisal.ivs.attack if self.appraisal else None,
+                self.appraisal.ivs.defense if self.appraisal else None,
+                self.appraisal.ivs.stamina if self.appraisal else None,
+                self.stats.base_attack if self.stats else None,
+                self.stats.base_defense if self.stats else None,
+                self.stats.base_stamina if self.stats else None,
+            )
         )
-
-        return any(v is None for v in values) or bool(self.validate())
-
-    @property
-    def iv_percent(self) -> float | None:
-        ivs = (
-            self.appraisal.ivs.attack,
-            self.appraisal.ivs.defense,
-            self.appraisal.ivs.stamina,
-        )
-
-        if any(v is None for v in ivs):
-            return None
-
-        return round(sum(v for v in ivs if v is not None) / 45 * 100, 1)
 
     def validate(self) -> list[str]:
         errors = self.appraisal.ivs.validate()
@@ -85,12 +75,8 @@ class Pokemon:
                 if value is not None and value < 12:
                     errors.append(f"Lucky Pokémon has invalid {name} IV: {value}")
 
-        if self.appraisal.cp is not None:
-            if self.appraisal.cp < 10:
-                errors.append("CP cannot be below 10")
-
-            if self.stats and self.appraisal.cp > self.stats.max_cp:
-                errors.append("CP exceeds max possible pokemon")
+        if self.appraisal.cp is not None and self.appraisal.cp < 10:
+            errors.append("CP cannot be below 10")
 
         if self.appraisal.hp is not None and self.appraisal.hp < 10:
             errors.append("HP cannot be below 10")

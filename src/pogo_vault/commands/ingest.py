@@ -1,18 +1,38 @@
-"""Turn screen recordings into inventory rows."""
+"""Sample screen recordings save them into inventory rows."""
 
 from __future__ import annotations
 
 import argparse
+import sqlite3
+import requests
+from datetime import datetime
 from pathlib import Path
 
 from pogo_vault.commands.utils.recording_check import recording_check
 from pogo_vault.config import get_config
+from pogo_vault.database import insert_pokemon, initialize_database
+from pogo_vault.ingestion.frames import extract
+from pogo_vault.reference.loader import load_pokemon
+from pogo_vault.models.models import Pokemon
+from pogo_vault.models.pokemon_builder import PokemonBuilder
+
+
+def _row(pokemon: Pokemon) -> dict:
+    return {
+        "name": pokemon.name,
+        "cp": pokemon.appraisal.cp,
+        "hp": pokemon.appraisal.hp,
+        "lucky": pokemon.appraisal.lucky,
+        "iv_attack": pokemon.appraisal.ivs.attack,
+        "iv_defense": pokemon.appraisal.ivs.defense,
+        "iv_stamina": pokemon.appraisal.ivs.stamina,
+    }
 
 
 def add_ingest_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "ingest",
-        help="Record pokemon from appraisal screen recordings.",
+        help="Ingest and save pokemon from appraisal screen recordings.",
     )
     parser.add_argument(
         "recording",
@@ -25,52 +45,53 @@ def run_ingest(args: argparse.Namespace) -> int:
     """Write one CSV row per settled frame. Returns 1 if any row needs review."""
     recording_path = Path(args.recording)
     workspace = get_config().workspace_dir
-    frames_dir = workspace / recording_path.stem
 
-    # Check if frames_dir exists
-    # True -> read_appraisal_card() -> build Pokemon model -> save to csv row
-    # False - > run extract() -> build... -> save...
+    frames_dir = workspace / (
+        f"{recording_path.stem}_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}"
+    )
+    frames_dir.mkdir(parents=True, exist_ok=True)
 
-    # Between every build run .validate() and report any errors
+    try:
+        frame_appraisals = extract(recording_path, frames_dir)
+        pokemon_stats = load_pokemon()
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        print(f"Error processing recording: {exc}")
+        return 1
+    except requests.exceptions.RequestException as exc:
+        print(f"Network or connection error: {exc}")
+        return 1
 
+    rows = []
 
+    for appraisal_card in frame_appraisals:
+        name = appraisal_card.name
+        if name is None:
+            continue
+        stats = pokemon_stats.get(name.lower())
+        if not stats:
+            continue
 
+        try:
+            pokemon = PokemonBuilder.build(
+                name=stats["name"],
+                source=appraisal_card.source,
+                appraisal=appraisal_card.appraisal,
+                raw_stats=stats,
+            )
+            rows.append(_row(pokemon))
+        except ValueError as exc:
+            print(exc)
+            return 1
 
+    db_path = frames_dir / "inventory.db"
 
-    
+    try:
+        initialize_database(db_path)
+        insert_pokemon(db_path, rows)
+    except sqlite3.Error as exc:
+        print(f"Database error: {exc}")
+        return 1
 
-    # video_path = args.path
-    # pokemon_stats = load_pokemon()
+    print(f"Saved {len(rows)} Pokemon to {db_path}")
 
-    # with tempfile.TemporaryDirectory() as tmp:
-    #     for frame in extract(str(video_path), tmp):
-    #         iv = read_ivs(frame)
-    #         appraisals = read_screen(frame)
-
-    #         # Populate other reference values (e.g. CP, base stats, etc.)
-    #         name = appraisals.name
-    #         if name is not None:
-    #             stats = pokemon_stats.get(name, None)
-    #             if not stats:
-    #                 continue
-
-    #             pokemon = Pokemon(
-    #                 source=WORKSPACE_DIR / frame.name,
-    #                 name=name,
-    #                 hp = appraisals.hp,
-    #                 lucky=appraisals.lucky,
-    #                 iv=iv,
-    #                 max_cp=stats["max_cp"],
-    #                 base_attack=stats["stats"]["base_attack"],
-    #                 base_defense=stats["stats"]["base_defense"],
-    #                 base_stamina=stats["stats"]["base_stamina"]
-    #             )
-
-    #             # Validate
-    #             if pokemon.needs_review() or pokemon.validate():
-    #                 continue
-
-    #             WORKSPACE_DIR.mkdir(exist_ok=True)
-    #             shutil.copy(frame, pokemon.source)
-
-    return 1
+    return 0

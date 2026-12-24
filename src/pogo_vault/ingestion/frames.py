@@ -13,7 +13,7 @@ import numpy as np
 
 from pogo_vault.ingestion.bars import read_ivs
 from pogo_vault.ingestion.ocr import read_screen
-from pogo_vault.models import Appraisal
+from pogo_vault.models.models import Appraisal
 
 
 @dataclass
@@ -21,6 +21,14 @@ class FrameAppraisal:
     name: str | None
     appraisal: Appraisal
     source: Path | None = None
+
+    def __eq__(self, other: object) -> bool:
+        """Same Pokémon if name, HP and IVs match. `source` is ignored."""
+        if not isinstance(other, FrameAppraisal):
+            return NotImplemented
+        return (self.name, self.appraisal.hp, self.appraisal.ivs) == (
+            other.name, other.appraisal.hp, other.appraisal.ivs
+        )
 
 
 def sampled_frames(video: Path, every: float) -> Iterator[tuple[float, np.ndarray]]:
@@ -67,8 +75,6 @@ def read_appraisal_card(frame: np.ndarray, scratch: Path) -> FrameAppraisal | No
 def extract(video: Path, out_dir: Path, every: float = 0.2) -> list[FrameAppraisal]:
     """Save one frame per distinct Pokémon, in order of appearance."""
     import tempfile
-
-    out_dir.mkdir(parents=True, exist_ok=True)
 
     saved: list[FrameAppraisal] = []
     last_kept = candidate = None

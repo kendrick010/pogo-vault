@@ -15,7 +15,8 @@ class Config(BaseSettings):
     )
 
     # Environment variables
-    claude_api_key: SecretStr
+    groq_api_key: SecretStr
+    groq_model: str = "openai/gpt-oss-20b"
 
     # Application configuration
     supported_video_formats: set[str] = {".mp4", ".mov", ".m4v"}
