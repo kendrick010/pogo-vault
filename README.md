@@ -1,4 +1,4 @@
-# pogo-vault
+# pogo-vault <img src="./doc/pika.gif" width="36" />
 
 Reads Pokémon GO appraisal screen recordings, stores each Pokémon's name, HP, IVs and lucky flag, and turns a plain-English request into a search string you can paste into the in-game search bar.
 
