@@ -1,6 +1,5 @@
 import math
 
-
 def calculate_cp(
     base_attack: int,
     base_defense: int,
@@ -29,3 +28,16 @@ def calculate_cp(
 
     # Floor the result and enforce a minimum CP of 10.
     return max(10, math.floor(cp))
+
+
+def calculate_cpm_range(hp: int, base_stamina: int, iv_stamina: int) -> tuple[float, float]:
+    """HP is floored, so the true CPM lies in [low, high)."""
+    total = base_stamina + iv_stamina
+    return hp / total, (hp + 1) / total
+
+
+def estimate_cpm(hp: int, base_stamina: int, iv_stamina: int, cpms: dict[float, float]) -> float:
+    """Midpoint of the CPM window HP allows, snapped to the nearest table CPM."""
+    low, high = calculate_cpm_range(hp, base_stamina, iv_stamina)
+    target = (low + high) / 2
+    return min(cpms.values(), key=lambda cpm: abs(cpm - target))

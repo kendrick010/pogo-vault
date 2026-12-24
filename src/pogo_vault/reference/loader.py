@@ -1,16 +1,16 @@
 """
-Fetches Pokemon GO base stats from PogoAPI.
+Fetches Pokemon GO base stats and CP multipliers from PogoAPI.
 
-Combines the following endpoints:
+Uses the following endpoints:
     - /api/v1/pokemon_stats.json
-
-Generates a combined JSON keyed by lowercase Pokémon name.
+    - /api/v1/cp_multiplier.json
 """
 
 import requests
 
 BASE_URL = "https://pogoapi.net/api/v1"
 STATS_URL = f"{BASE_URL}/pokemon_stats.json"
+CPM_URL = f"{BASE_URL}/cp_multiplier.json"
 
 
 def fetch_json(url: str) -> list[dict]:
@@ -45,3 +45,13 @@ def load_pokemon() -> dict[str, dict]:
         }
 
     return pokemon_data
+
+
+def load_cpm() -> dict[float, float]:
+    """Fetch Pokémon CP multipliers."""
+    cpm_data = fetch_json(CPM_URL)
+
+    return {
+        float(entry["level"]): float(entry["multiplier"])
+        for entry in cpm_data
+    }

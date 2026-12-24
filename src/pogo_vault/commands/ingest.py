@@ -12,7 +12,7 @@ from pogo_vault.commands.utils.recording_check import recording_check
 from pogo_vault.config import get_config
 from pogo_vault.database import insert_pokemon, initialize_database
 from pogo_vault.ingestion.frames import extract
-from pogo_vault.reference.loader import load_pokemon
+from pogo_vault.reference.loader import load_pokemon, load_cpm
 from pogo_vault.models.models import Pokemon
 from pogo_vault.models.pokemon_builder import PokemonBuilder
 
@@ -54,6 +54,7 @@ def run_ingest(args: argparse.Namespace) -> int:
     try:
         frame_appraisals = extract(recording_path, frames_dir)
         pokemon_stats = load_pokemon()
+        cpm = load_cpm()
     except (ValueError, FileNotFoundError, OSError) as exc:
         print(f"Error processing recording: {exc}")
         return 1
@@ -77,6 +78,7 @@ def run_ingest(args: argparse.Namespace) -> int:
                 source=appraisal_card.source,
                 appraisal=appraisal_card.appraisal,
                 raw_stats=stats,
+                cpms=cpm
             )
             rows.append(_row(pokemon))
         except ValueError as exc:

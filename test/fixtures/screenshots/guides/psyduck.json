@@ -1,0 +1,12 @@
+{
+    "name": "psyduck",
+    "cp": 108,
+    "lucky": false,
+    "hp": 38,
+    "attack": 13,
+    "defense": 6,
+    "stamina": 13,
+    "base_attack": 122,
+    "base_defense": 95,
+    "base_stamina": 137
+}

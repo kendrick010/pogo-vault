@@ -1,0 +1,12 @@
+{
+    "name": "magikarp",
+    "cp": 109,
+    "lucky": true,
+    "hp": 51,
+    "attack": 12,
+    "defense": 15,
+    "stamina": 14,
+    "base_attack": 29,
+    "base_defense": 85,
+    "base_stamina": 85
+}

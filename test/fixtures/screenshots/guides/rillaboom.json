@@ -1,0 +1,12 @@
+{
+    "name": "rillaboom",
+    "cp": 3023,
+    "lucky": false,
+    "hp": 181,
+    "attack": 15,
+    "defense": 13,
+    "stamina": 15,
+    "base_attack": 239,
+    "base_defense": 168,
+    "base_stamina": 225
+}

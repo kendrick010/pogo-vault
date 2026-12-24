@@ -20,7 +20,7 @@ upgrade: ## Upgrade all dependencies and sync
 	uv sync
 
 test: ## Run tests
-	uv run pytest	
+	uv run pytest	-v
 
 format: ## Format code with Ruff
 	uv run ruff format .

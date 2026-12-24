@@ -1,0 +1,12 @@
+{
+    "name": "ditto",
+    "cp": 241,
+    "lucky": false,
+    "hp": 62,
+    "attack": 6,
+    "defense": 10,
+    "stamina": 0,
+    "base_attack": 91,
+    "base_defense": 91,
+    "base_stamina": 134
+}

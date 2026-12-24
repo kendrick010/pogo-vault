@@ -1,0 +1,12 @@
+{
+    "name": "goodra",
+    "cp": 3468,
+    "lucky": false,
+    "hp": 174,
+    "attack": 13,
+    "defense": 15,
+    "stamina": 14,
+    "base_attack": 220,
+    "base_defense": 242,
+    "base_stamina": 207
+}
